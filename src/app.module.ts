@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { QueueModule } from './queue/queue.module';
 import { BullModule } from '@nestjs/bullmq';
+import { WebhooksModule } from './webhooks/webhooks.module';
 
 @Module({
   imports: [
@@ -12,7 +13,8 @@ import { BullModule } from '@nestjs/bullmq';
         port: parseInt(process.env.REDIS_PORT || '6379'),
       },
     }),
-    QueueModule
+    QueueModule,
+    WebhooksModule
   ],
   controllers: [AppController],
   providers: [AppService],

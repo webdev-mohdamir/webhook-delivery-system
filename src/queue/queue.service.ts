@@ -7,12 +7,14 @@ export class QueueService {
     constructor(@InjectQueue('webhook-delivery') private webhookDeliveryQueue: Queue) {}
 
     async addJob(jobName: string, data: any) {
-        await this.webhookDeliveryQueue.add(jobName, data, {
+        const job = await this.webhookDeliveryQueue.add(jobName, data, {
             attempts: 3,
             backoff: {
                 type: 'exponential',
                 delay: 1000,
             },
         });
+
+        return job;
     }
 }
