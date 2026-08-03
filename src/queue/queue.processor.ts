@@ -1,6 +1,7 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
 import { Job } from "bullmq";
+import { DeliverWebhookDto } from "src/webhooks/dto/deliver-webhook.dto";
 
 @Processor('webhook-delivery')
 export class QueueProcessor extends WorkerHost {
@@ -20,8 +21,20 @@ export class QueueProcessor extends WorkerHost {
 
     }
 
-    private async handleDeliverWebhook(data: any): Promise<void> {
-        this.logger.log(`Handling deliver-webhook with data:`, data);
+    private async handleDeliverWebhook(data: DeliverWebhookDto): Promise<void> {
+        const response = await fetch(data.url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data.payload),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Webhook delivery failed with status ${response.status}`);
+        }
+
+        this.logger.log(`Webhook delivered successfully to ${data.url}`);
     }
 
 }
